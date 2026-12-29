@@ -2,7 +2,7 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
-export default function desk(root, { onDelay = () => {} } = {}) {
+export default function desk(root, { onDelay = () => {}, onMove = () => {} } = {}) {
 root.innerHTML = `
   <div class="stage" id="stage" tabindex="0" role="application" aria-label="Mini-jeu de démonstration. Flèches gauche et droite pour marcher, espace pour sauter.">
     <div class="mac"><canvas id="mac" width="1280" height="800"></canvas></div>
@@ -157,6 +157,7 @@ function loop(now) {
   raf = seenOn ? requestAnimationFrame(loop) : 0;
   rest += last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
   for (; rest >= 1 / 120; rest -= 1 / 120) tick(1 / 120);
+  onMove(p.vx / 190, !p.ground);
   paint($('#mac'), past[past.length - 1]); paint($('#phone'), at(clock - delay / 1000));
 }
 }

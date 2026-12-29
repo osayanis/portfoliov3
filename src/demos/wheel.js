@@ -36,7 +36,9 @@ export default function wheel(root, { sound }) {
     const m = MENUS[menu]
     $('.wd-title').textContent = m.title
     list.innerHTML = m.items.map((it, i) => `<li class="${i === sel ? 'on' : ''}">${it}${MENUS[it] || menu === 'Albums' || menu === 'Artistes' || it === 'Musique' ? '<span>›</span>' : ''}</li>`).join('')
-    list.querySelector('.on')?.scrollIntoView({ block: 'nearest' })
+    // on ne fait défiler que la liste : scrollIntoView emmènerait toute la page
+    const on = list.querySelector('.on')
+    if (on) list.scrollTop = Math.max(0, on.offsetTop - list.offsetTop - list.clientHeight + on.offsetHeight * 2)
   }
   function move(d) {
     const n = MENUS[menu].items.length
