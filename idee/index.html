@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Yanis · Je fabrique les apps qui me manquent</title>
+    <meta name="description" content="Yanis, étudiant en BTS CIEL. Des apps Mac en Swift, des outils web et un baladeur sous Linux, à essayer directement dans la page." />
+    <!-- page d’essai : hors des moteurs de recherche tant qu’elle ne remplace pas l’accueil -->
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffb454" />
+    <meta property="og:title" content="Yanis · Je fabrique les apps qui me manquent" />
+    <meta property="og:description" content="Des apps à essayer directement dans la page." />
+    <meta property="og:image" content="https://yanis.pro/media/idee/bureau.webp" />
+    <script>document.documentElement.classList.add('js')</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
+    <script type="module" src="/src/idee/idee.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#osanotch">Aller aux projets</a>
+
+    <!-- l’encoche : toute la navigation du site -->
+    <header class="ile" id="ile">
+      <button class="ile-bar" type="button" aria-expanded="false" aria-controls="ile-nav" aria-label="Menu">
+        <span class="ile-l"><b>Yanis</b></span>
+        <span class="ile-slot" aria-hidden="true"></span>
+        <span class="ile-r"><span class="w-menu">Menu</span></span>
+      </button>
+      <nav class="ile-nav" id="ile-nav" aria-label="Navigation" inert>
+        <ul class="ile-projets">
+          <li><a href="#osanotch" style="--c:#b7a3ff">OsaNotch<small>L’encoche du Mac</small></a></li>
+          <li><a href="#osadesk" style="--c:#c9ec6a">OsaDesk<small>Son Mac à distance</small></a></li>
+          <li><a href="#osadrop" style="--c:#6db5ff">OsaDrop<small>Envoyer un fichier</small></a></li>
+          <li><a href="#osawallpaper" style="--c:#f0abfc">OsaWallpaper<small>L’écran verrouillé</small></a></li>
+          <li><a href="#silex" style="--c:#ffab4a">Silex<small>Un serveur Minecraft</small></a></li>
+          <li><a href="#openpod" style="--c:#9be8c0">OpenPod<small>Un baladeur</small></a></li>
+        </ul>
+        <ul class="ile-pages">
+          <li><a href="#reste">Tous les autres projets</a></li>
+          <li><a href="#parcours">Mon parcours</a></li>
+          <li><a href="/">Mon bureau en 3D</a></li>
+          <li><a href="#contact">Me contacter</a></li>
+          <li><button type="button" class="sound-toggle" aria-pressed="true">Son des démos</button></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- Osa : géante sur l’accueil, elle rejoint l’encoche au défilement et en ressort à la fin -->
+    <div class="osa" id="osa" aria-hidden="true"><div class="osa-corps"><div class="osa-face"><i></i><i></i></div></div></div>
+
+    <main>
+      <section class="accueil" id="accueil" style="--f:#ffb454;--e:#2b1300" data-nom="Yanis" data-w="menu">
+        <h1>Je m’appelle Yanis, je fabrique les apps qui me manquent.</h1>
+        <p class="chapo">Étudiant en BTS CIEL, en alternance au support informatique de Mewa. La plupart de mes projets s’essaient ici, sans rien installer.</p>
+        <p class="actes"><a class="bouton" href="#osanotch">Essayer mes projets</a><a class="lien" href="#contact">Me contacter</a></p>
+        <div class="osa-place" data-place="debut" aria-hidden="true"></div>
+      </section>
+
+      <section class="notch" id="osanotch" style="--f:#b7a3ff;--e:#1a0b45" data-nom="OsaNotch" data-w="eq">
+        <div class="tete">
+          <h2>OsaNotch</h2>
+          <div class="texte">
+            <p class="chapo">L’encoche du MacBook, c’est trois centimètres de vide au milieu de l’écran. J’en ai fait une île : la musique et ses paroles, des fichiers en attente, l’agenda.</p>
+            <p class="note">App Mac en Swift. Un prototype le matin, tout réécrit en natif le soir même.</p>
+            <p class="actes"><a class="bouton" href="https://notch.osalabs.fr">Télécharger</a><a class="lien" href="/projets/osanotch/">Lire l’étude de cas</a></p>
+          </div>
+        </div>
+        <div class="demo" data-demo="notch"></div>
+      </section>
+
+      <section class="desk" id="osadesk" style="--f:#c9ec6a;--e:#18240a" data-nom="OsaDesk" data-w="ms">
+        <div class="texte">
+          <h2>OsaDesk</h2>
+          <p class="chapo">Mon Mac, dans ma main. Le jeu tourne sur le Mac, tu le joues depuis le téléphone.</p>
+          <p class="note">Prends le joystick, ou clique puis utilise les flèches et espace. Change la connexion pour sentir le délai. Sur mon Wi-Fi, j’ai mesuré 21 à 37 ms.</p>
+          <p class="actes"><a class="bouton" href="https://osadesk.osalabs.fr">Voir le site</a></p>
+        </div>
+        <div class="demo" data-demo="desk"></div>
+      </section>
+
+      <section class="drop" id="osadrop" style="--f:#6db5ff;--e:#04203f" data-nom="OsaDrop" data-w="pct">
+        <div class="texte">
+          <h2>OsaDrop</h2>
+          <p class="chapo">Un code à six caractères, et la photo traverse. Elle part en morceaux, d’un appareil à l’autre, sans être stockée sur un serveur.</p>
+        </div>
+        <div class="demo" data-demo="drop"></div>
+        <p class="actes"><button class="bouton" type="button" id="envoyer">Envoyer la photo</button><a class="lien" href="https://osadrop.osalabs.fr">Ouvrir OsaDrop</a><a class="lien" href="/projets/osadrop/">Lire l’étude de cas</a></p>
+      </section>
+
+      <section class="wall" id="osawallpaper" style="--f:#34113f;--e:#fbddff" data-nom="OsaWallpaper" data-w="heure">
+        <div class="demo" data-demo="lock"></div>
+        <div class="texte">
+          <h2>OsaWallpaper</h2>
+          <p class="chapo">Sur iPhone, l’écran verrouillé est à nous. Sur Mac, non. Alors je l’ai redessiné.</p>
+          <p class="note">Change le fond, puis lance la musique : la pochette et les paroles arrivent.</p>
+          <p class="credit">Photos : Johannes Groll, Sam Ferrara, Keith Hardy et Nathan Anderson, via Wallhaven.</p>
+          <p class="actes"><a class="bouton" href="https://osalabs.fr/wallpaper">Télécharger</a><a class="lien" href="/projets/osawallpaper/">Lire l’étude de cas</a></p>
+        </div>
+      </section>
+
+      <section class="silex" id="silex" style="--f:#241a45;--e:#ffdfb5" data-nom="Silex" data-w="ere">
+        <div class="cadre">
+          <div class="tete">
+            <h2>Silex</h2>
+            <div class="texte">
+              <p class="chapo">Un serveur Minecraft où ta civilisation traverse les époques. À chaque ère, tu recommences, un peu plus loin.</p>
+              <p class="note">J’ai fait le site, avec ses comptes, son forum et son wiki. Le serveur n’est pas encore ouvert.</p>
+            </div>
+          </div>
+          <div class="bande"><img src="/media/idee/silex.webp" width="1534" height="512" loading="lazy" alt="Un paysage en blocs qui va d’une hutte préhistorique à un temple antique, un château fort, puis une ville de gratte-ciel" /></div>
+        </div>
+      </section>
+
+      <section class="pod" id="openpod" style="--f:#9be8c0;--e:#05291a" data-nom="OpenPod" data-w="lecture">
+        <h2>OpenPod</h2>
+        <div class="demo" data-demo="wheel"></div>
+        <div class="texte">
+          <p class="chapo">Un baladeur qui ne fait que de la musique. Pas de notification, pas d’algorithme.</p>
+          <p class="note">On le conçoit à deux, l’objet comme son système Linux. C’est encore une preuve de concept.</p>
+          <p class="note">Tourne la molette avec le doigt ou la souris. Le centre valide, « MENU » revient en arrière.</p>
+          <p class="actes"><a class="bouton" href="/projets/openpod/">Lire l’étude de cas</a></p>
+        </div>
+      </section>
+
+      <section class="reste" id="reste" style="--f:#ffc9da;--e:#3b0a1e" data-nom="Les autres" data-w="nb">
+        <h2>Et treize autres.</h2>
+        <div class="groupes">
+          <div>
+            <h3>Sur le web</h3>
+            <ul>
+              <li><a href="/projets/osaparty/"><b>OsaParty</b><span>La même chanson, à la seconde près</span></a></li>
+              <li><a href="/projets/osacast/"><b>OsaCast</b><span>Ton écran chez un ami, en un clic</span></a></li>
+              <li><a href="/projets/osaboard/"><b>OsaBoard</b><span>Un tableau infini, à plusieurs</span></a></li>
+              <li><a href="https://osalabs.fr/maps/"><b>OsaMaps</b><span>La navigation, avec Osa au volant</span></a></li>
+              <li><a href="/projets/clavio/"><b>Clavio</b><span>Apprendre le piano, une note à la fois</span></a></li>
+              <li><a href="https://github.com/osayanis/cantine-facile"><b>CantineFacile</b><span>La cantine sans rien réserver, un prototype</span></a></li>
+              <li><a href="https://github.com/osayanis/smart-city"><b>Smart city</b><span>Une ville en 3D pour un oral d’anglais</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>Sur Mac et sur clé</h3>
+            <ul>
+              <li><a href="/projets/osahub/"><b>OsaHUB</b><span>Toutes mes apps Mac au même endroit</span></a></li>
+              <li><a href="/projets/osaboot/"><b>OsaBoot</b><span>Une clé USB qui démarre, même Windows</span></a></li>
+              <li><a href="/projets/erasekey/"><b>EraseKEY</b><span>Une clé qui efface les disques d’un PC</span></a></li>
+            </ul>
+            <h3>À la maison</h3>
+            <ul>
+              <li><a href="https://github.com/osayanis/osatv"><b>OsaTV</b><span>Un nouvel accueil pour Android TV</span></a></li>
+              <li><a href="https://github.com/osayanis/osanas"><b>OsaNAS</b><span>Une interface neuve pour un vieux NAS</span></a></li>
+              <li><a href="/projets/proxmox/"><b>Script Proxmox</b><span>Dix machines, une seule commande</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="parcours" id="parcours" style="--f:#ffe06b;--e:#2b2200" data-nom="Parcours" data-w="annee">
+        <h2>Comment j’en suis arrivé là.</h2>
+        <ol>
+          <li><b>2021</b><p>Un bot Discord et un serveur Minecraft, pour les copains.</p></li>
+          <li><b>2024</b><p>La NSI au lycée : des labyrinthes en Python et mes premiers sites pour quelqu’un d’autre.</p></li>
+          <li><b>2025</b><p>Le BTS CIEL. Les serveurs, le réseau, la virtualisation.</p></li>
+          <li><b>2026</b><p>OsaLabs : mes apps en ligne, puis sur Mac, en Swift.</p></li>
+          <li><b>Et là</b><p>L’alternance au support informatique de Mewa, à Avermes.</p></li>
+        </ol>
+        <p class="chapo methode">Presque tous mes projets partent d’un truc qui m’agace. Je sors une version qui marche en quelques jours, avec l’IA comme copilote, et je l’utilise. Si je ne m’en sers pas, je ne la construis pas.</p>
+      </section>
+
+      <section class="bureau" id="bureau" style="--f:#1c0f08;--e:#ffe6c7" data-nom="Le bureau" data-w="menu">
+        <a href="/">
+          <img src="/media/idee/bureau.webp" width="1600" height="1000" loading="lazy" alt="Le bureau de Yanis en 3D, la nuit : un grand bureau en bois, une cheminée, un piano et la ville derrière la baie vitrée" />
+          <span class="porte"><strong>Tu as le temps ? Entre dans mon bureau.</strong><span class="bouton">Ouvrir la pièce en 3D</span></span>
+        </a>
+      </section>
+
+      <section class="contact" id="contact" style="--f:#ffb454;--e:#2b1300" data-nom="Contact" data-w="menu">
+        <h2>Un projet, une collab, une idée bizarre ?</h2>
+        <p class="chapo">Je réponds vite, surtout si ça sort de l’ordinaire.</p>
+        <p class="actes"><a class="bouton" href="https://www.linkedin.com/in/yansb/">M’écrire sur LinkedIn</a><button class="lien" type="button" id="discord" data-copie="yanis.osa">Copier mon Discord</button><a class="lien" href="https://github.com/osayanis">Voir mon GitHub</a></p>
+        <p class="sr" role="status" id="statut"></p>
+        <div class="osa-place" data-place="fin" aria-hidden="true"></div>
+        <p class="signature">Yanis</p>
+      </section>
+    </main>
+  </body>
+</html>
