@@ -118,6 +118,9 @@ html:not(.js) :is(.osa, .ile, .osa-place, .tas, .chemin) { display: none; }
 }
 .bulle.vue { opacity: 1; scale: 1; }
 
+/* largeur fixe : le texte du bouton change pendant l'envoi et ne doit pas pousser la page */
+#envoyer { min-width: 13.4rem; justify-content: center; text-align: center; }
+
 /* ===== Noms géants ===== */
 .geant { width: 100%; max-width: none; font-size: var(--fs, 17vw); line-height: .84; letter-spacing: -.055em; white-space: nowrap; text-align: center; }
 .geant span { display: inline-block; padding-right: .05em; }
@@ -377,6 +380,8 @@ main > .bureau { padding: 0; height: 210svh; --p: 0; --q: calc(1 - var(--p)); }
   .accueil .actes, .contact .actes { gap: 6px 16px; }
   .accueil :is(.bouton, .lien), .contact :is(.bouton, .lien) { font-size: .9375rem; }
   .accueil .bouton { padding-inline: 16px; }
+}
+@media (max-width: 379px) {
   .wall .wl-screen { height: max(100svh, 880px); }
   .wall .texte { bottom: 244px; }
   .wall .pose { bottom: 540px; }

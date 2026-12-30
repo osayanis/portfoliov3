@@ -111,13 +111,15 @@ const ROLES = {
   contact: { mot: 'Alors, on fait quoi ?', geste: t => ({ aL: coucou(t + .3), aR: coucou(t), happy: 1 }) },
 }
 
-const ressort = { x: 0, y: 0, w: 0, vx: 0, vy: 0, vw: 0, q: 0, vq: 0 }
+const ressort = { q: 0, vq: 0 } // écrasement
+const saut = { t: 1, d: 0, x: 0, y: 0, w: 0, arc: 0 } // saut en cours : écart avec l'arrivée, durée, hauteur
+const base = { x: 0, y: 0 } // sa dernière place, avant saut
 const osa = { x: 0, y: 0, w: 28, roll: 0 }, look = { x: 0, y: -.4 }
-let pointer = null, pris = false, cle = '', vol = false, clock = 0, last = 0, tick = 0, ravie = 0, tours = 0
-const dits = new Set()
+let pointer = null, pris = false, cle = '', pop = 1, repos = 0, vite = 0, avant = 0, clock = 0, last = 0, tick = 0, ravie = 0, tours = 0
+const dits = new Set(['accueil'])
 // la plus grande Osa qui tient en entier dans la place, bras levés compris, les pieds posés en bas
 const chezElle = r => { const w = Math.min(r.height / 1.06, r.width / 1.42, 1100); return { w, x: r.left + r.width / 2, y: r.bottom - w * .53 } }
-const ease = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const ease = t => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const mix = (a, b, t) => a + (b - a) * t
 
 /* bulle */
@@ -133,89 +135,107 @@ function frame(now) {
   requestAnimationFrame(frame)
   const dt = Math.min(.034, last ? (now - last) / 1000 : .016)
   last = now; clock += dt; tick++
-  const vh = innerHeight, vw = root.clientWidth, y = scrollY, max = root.scrollHeight - vh
+  const vh = innerHeight, vw = root.clientWidth, y = scrollY
+  vite += (Math.abs(y - avant) / dt - vite) * .25; avant = y
   // toutes les lectures d'abord, les écritures ensuite
   const s = slot.getBoundingClientRect(), a = debut.getBoundingClientRect(), b = fin.getBoundingClientRect()
   const boxes = sections.map(el => el.getBoundingClientRect())
   let i = 0
   boxes.forEach((r, n) => { if (r.top < vh * .5) i = n })
-  const id = sections[i].id, pr = poses.get(id)?.getBoundingClientRect()
   const sx = boxes[sections.indexOf(silex)], bx = boxes[sections.indexOf(bureau)], px = boxes[sections.indexOf(parcours)], pw = pano.offsetWidth
 
-  /* où doit-elle être ? */
-  const encoche = { cle: 'encoche', x: s.left + s.width / 2, y: s.top + s.height / 2 - 1, w: 27, roll: 0 }
-  let but = encoche, role = ROLES[id]
-  const go = ease(clamp(y / (vh * .7))), reste = boxes[boxes.length - 1].height - vh
-  // sur un écran bas, le contact dépasse : elle ne sort qu'une fois les boutons passés
-  const course = reste > 60 ? Math.min(vh * .62, reste) : vh * .62, back = ease(clamp((y - (max - course)) / course))
-  if (open) but = { ...encoche, cle: 'menu' } // le menu s'ouvre : elle rentre, sinon elle le cacherait
-  else if (go < 1 || back > 0) {
-    const home = chezElle(back > 0 ? b : a), t = back > 0 ? 1 - back : go
-    role = back > 0 ? ROLES.contact : ROLES.accueil
-    but = { cle: 'encoche', x: mix(home.x, encoche.x, t), y: mix(home.y, encoche.y, t), w: mix(home.w, 27, t), roll: t * (1 - t) * (back > 0 ? 2.2 : -2.2) }
-  } else if (id === 'reste' && pile && !sections[i].classList.contains('en-liste')) {
-    const p = pile.osa(), r = boxes[i]
-    if (p && r.top + p.y < vh + p.r && r.top + p.y > 0) but = { cle: id, x: r.left + p.x, y: r.top + p.y, w: p.r * 2.04, roll: p.a, libre: true }
-  } else if (id === 'parcours' && route) {
-    const p = route.at(clamp(vh * .56 - px.top, route.debut + 1, route.h - 1)), w = vw < 760 ? 58 : 104
-    if (px.top + p.y > 70 && px.top + p.y < vh * .9) but = { cle: id, x: px.left + p.x, y: px.top + p.y, w, roll: p.l / (w / 2) }
-  } else if (pr && pr.width && pr.bottom > pr.width * .8 + 44 && pr.bottom < vh + pr.width * .35) {
-    but = { cle: id, x: pr.left + pr.width / 2, y: pr.bottom - pr.width * (role.assise ? .45 : .51), w: pr.width, roll: 0 }
+  /* sa place dans une section, qu'elle soit à l'écran ou non */
+  const place = n => {
+    const el = sections[n], cle = el?.id, r = boxes[n]
+    if (cle === 'accueil' || cle === 'contact') return { cle, ...chezElle(cle === 'contact' ? b : a), roll: 0 }
+    if (cle === 'reste') {
+      const p = !el.classList.contains('en-liste') && pile?.osa()
+      return p ? { cle, x: r.left + p.x, y: r.top + p.y, w: p.r * 2.04, roll: p.a, libre: true } : null
+    }
+    if (cle === 'parcours') {
+      if (!route) return null
+      const p = route.at(clamp(vh * .56 - r.top, route.debut + 1, route.h - 1)), w = vw < 760 ? 58 : 104
+      return { cle, x: r.left + p.x, y: r.top + p.y, w, roll: p.l / (w / 2), libre: true }
+    }
+    const p = poses.get(cle)?.getBoundingClientRect()
+    return p?.width ? { cle, x: p.left + p.width / 2, y: p.bottom - p.width * (ROLES[cle].assise ? .45 : .51), w: p.width, roll: 0 } : null
   }
 
-  /* elle saute d'un endroit à l'autre : l'écart se résorbe comme un ressort */
+  /* où doit-elle être ? Elle garde sa place tant qu'elle est à l'écran, puis rentre dans l'encoche ;
+     elle n'en ressort que pour une place bien visible, et pas pendant un défilement rapide */
+  const encoche = { cle: 'encoche', x: s.left + s.width / 2, y: s.top + s.height / 2 - 1, w: 27, roll: 0 }
+  const ici = sections.findIndex(el => el.id === cle)
+  const p0 = ici >= 0 ? place(ici) : null
+  let but = open ? { ...encoche, cle: 'menu' } : null
+  if (!but && p0) { const p = p0; if (p.y > p.w * .42 + 30 && p.y < vh + p.w * .62) but = p }
+  if (!but && ici < 0 && (!cle || (saut.t >= saut.d && repos > .12 && vite < vh * 2))) {
+    for (const n of [i, i + 1, i - 1]) { const p = place(n); if (p && p.y > p.w * .42 + 44 && p.y < vh - p.w * .1) { but = p; break } }
+  }
+  but ||= encoche
+  const role = ROLES[but.cle], dedans = but === encoche || but.cle === 'menu'
+
+  /* elle change d'endroit : un vrai saut si on la voit partir, sinon elle sort la tête à l'arrivée */
   const R = ressort
   if (but.cle !== cle) {
-    if (cle) {
-      R.x += osa.x - (but.x + R.x); R.y += osa.y - (but.y + R.y); R.w += osa.w - (but.w + R.w)
-      R.vq += 2.4; vol = true
-      if (!calm && (cle === 'encoche' || but.cle === 'encoche')) ile.animate([{ scale: '1' }, { scale: '1.05 1.2' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' })
-      if (calm) R.x = R.y = R.w = R.vq = 0
+    // la page a pu défiler depuis l'image précédente : on part de là où elle est vraiment
+    if (p0) { osa.x += p0.x - base.x; osa.y += p0.y - base.y }
+    saut.t = saut.d = saut.x = saut.y = saut.w = saut.arc = 0
+    const dx = osa.x - but.x, dy = osa.y - but.y, loin = Math.hypot(dx, dy)
+    if (cle && !calm) {
+      if (osa.y > vh + osa.w * .45 || osa.y < -osa.w * .45) pop = 0
+      else if (loin > 30) {
+        Object.assign(saut, { t: 0, d: clamp(.42 + loin / 2400, .45, .85), x: dx, y: dy, w: osa.w - but.w, arc: dedans ? 0 : Math.min(110, loin * .16) })
+        R.vq += 2.4
+      }
+      if (cle === 'encoche' || but === encoche) ile.animate([{ scale: '1' }, { scale: '1.05 1.2' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' })
     }
-    cle = but.cle
+    cle = but.cle; repos = 0
     bulle.classList.remove('vue')
-    if (cle !== 'encoche' && cle !== 'menu' && role?.mot && !dits.has(id)) { dits.add(id); setTimeout(() => { if (cle === id) dire(role.mot) }, 620) }
+    if (role?.mot && !dits.has(cle)) { const la = cle; dits.add(la); setTimeout(() => { if (cle === la) dire(role.mot, 3000) }, 950) }
   }
-  for (let n = 0; n < 2; n++) {
-    const h = dt / 2
-    for (const [o, v] of [['x', 'vx'], ['y', 'vy'], ['w', 'vw']]) { R[v] += (-150 * R[o] - 18.5 * R[v]) * h; R[o] += R[v] * h }
-    R.vq += (-300 * R.q - 15 * R.vq) * h; R.q += R.vq * h
-  }
-  if (vol && Math.hypot(R.x, R.y) < 14) { vol = false; R.vq -= 2.6 }
-  osa.x = but.x + R.x; osa.y = but.y + R.y; osa.w = Math.max(20, but.w + R.w)
+  base.x = but.x; base.y = but.y
+  for (let n = 0; n < 2; n++) { const h = dt / 2; R.vq += (-300 * R.q - 15 * R.vq) * h; R.q += R.vq * h }
+  const vol = saut.t < saut.d
+  let reste = 0, elan = 0
+  if (vol) {
+    saut.t = Math.min(saut.d, saut.t + dt)
+    const u = saut.t / saut.d
+    reste = 1 - ease(u); elan = Math.sin(Math.PI * u)
+    if (u === 1) R.vq -= 2.6
+  } else repos += dt
+  pop = Math.min(1, pop + dt / .38)
+  osa.x = but.x + saut.x * reste; osa.y = but.y + saut.y * reste - saut.arc * elan; osa.w = but.w + saut.w * reste
   tours *= Math.exp(-dt * 3.2)
-  osa.roll = but.roll + clamp(R.vx * .00045, -.5, .5) + tours
+  osa.roll = but.roll + (saut.x > 0 ? -.3 : .3) * elan + tours
   if (ravie > 0) ravie -= dt
 
-  if (back === 1 && !open && !dits.has('contact')) { dits.add('contact'); dire(ROLES.contact.mot, 3400) }
-
   /* regard */
-  const mini = clamp((66 - osa.w) / 32)
+  const mini = clamp((66 - osa.w) / 32), sortie = Math.max(.01, 1 - (1 - pop) ** 2 * (1 - 2.4 * pop))
   let tx, ty
   if (pointer) { const dx = pointer.x - osa.x, dy = pointer.y - osa.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 280); tx = dx / d * k; ty = dy / d * k }
-  else { const r = role?.regard || [Math.sin(clock * .7) * .5, but.cle === 'encoche' && go === 1 && !back ? .5 : -.15]; tx = r[0]; ty = r[1] }
-  if (but.libre || id === 'parcours') { tx *= .4; ty *= .4 }
+  else { const r = role?.regard || [Math.sin(clock * .7) * .5, dedans ? .5 : -.15]; tx = r[0]; ty = r[1] }
+  if (but.libre) { tx *= .4; ty *= .4 }
   look.x += (tx - look.x) * (1 - Math.exp(-dt * 9)); look.y += (ty - look.y) * (1 - Math.exp(-dt * 9))
 
   /* dessin */
   if (osa3d) {
-    if (!open && but.cle !== 'encoche' || go < 1 || back > 0 || vol || tick % 2) {
+    if (!dedans || vol || pop < 1 || tick % 2) {
       const out = mini < 1 && role, g = out ? role.geste(clock) : {}
       if (ravie > 0) Object.assign(g, { happy: 1, sleep: 0, wow: 0, manette: g.manette, aL: g.manette ? g.aL : 2.3, aR: g.manette ? g.aR : 2.3 })
-      osa3d.render({ membres: 1, ...g, x: osa.x, y: osa.y, w: osa.w, roll: osa.roll, yaw: look.x * .5, pitch: look.y * .28, eyeX: look.x, eyeY: look.y, squash: clamp(R.q, -.3, .3), mini, walk: id === 'silex' && Math.abs(avance) > .02, tint: section?.style.getPropertyValue('--f') || '#ffb454' }, clock, dt)
+      osa3d.render({ membres: 1, ...g, x: osa.x, y: osa.y, w: osa.w * sortie, roll: osa.roll, yaw: look.x * .5, pitch: look.y * .28, eyeX: look.x, eyeY: look.y, squash: clamp(R.q, -.3, .3), mini, walk: but.cle === 'silex' && Math.abs(avance) > .02, tint: section?.style.getPropertyValue('--f') || '#ffb454' }, clock, dt)
     }
   } else {
-    dessin.style.transform = `translate(${osa.x}px, ${osa.y}px) rotate(${osa.roll}rad) scale(${osa.w / 400})`
+    dessin.style.transform = `translate(${osa.x}px, ${osa.y}px) rotate(${osa.roll}rad) scale(${osa.w * sortie / 400})`
     face.style.transform = `translate(${look.x * 13}%, ${look.y * 11}%)`
   }
   if (bulle.classList.contains('vue')) {
     const right = osa.x < vw * .56, bw = bulle.offsetWidth
     const bxp = clamp(right ? osa.x + osa.w * .46 : osa.x - osa.w * .46 - bw, 12, vw - bw - 12)
-    bulle.style.transform = `translate(${bxp}px, ${Math.max(56, osa.y - osa.w * (but.cle === 'encoche' ? .47 : .52) - (but.cle === 'encoche' ? 0 : 34))}px)`
+    bulle.style.transform = `translate(${bxp}px, ${Math.max(56, osa.y - osa.w * (osa.w > 200 ? .47 : .52) - (osa.w > 200 ? 0 : 34))}px)`
   }
 
   /* le reste de la page suit le défilement */
-  if (id === 'parcours' && route) {
+  if (sections[i] === parcours && route) {
     const n = Math.max(0, route.ys.filter(v => px.top + v < vh * .66).length - 1), an = etapes[n]
     if (an !== live.annee) { live.annee = an; refresh('annee') }
   }
@@ -254,7 +274,7 @@ if (!new URLSearchParams(location.search).has('2d')) import('./osa3d.js').then(m
   osa3d = m.createOsa($('#osa3d'))
   addEventListener('resize', () => osa3d.resize())
   root.classList.add('trois')
-  setTimeout(() => { if (scrollY < 40) dire(ROLES.accueil.mot, 3400) }, 1100)
+  setTimeout(() => { if (cle === 'accueil') dire(ROLES.accueil.mot, 3400) }, 1100)
 }).catch(() => {})
 
 /* ===== Les noms géants remplissent la largeur ===== */
