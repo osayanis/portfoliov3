@@ -115,6 +115,8 @@ const ressort = { x: 0, y: 0, w: 0, vx: 0, vy: 0, vw: 0, q: 0, vq: 0 }
 const osa = { x: 0, y: 0, w: 28, roll: 0 }, look = { x: 0, y: -.4 }
 let pointer = null, pris = false, cle = '', vol = false, clock = 0, last = 0, tick = 0, ravie = 0, tours = 0
 const dits = new Set()
+// la plus grande Osa qui tient en entier dans la place, bras levés compris, les pieds posés en bas
+const chezElle = r => { const w = Math.min(r.height / 1.06, r.width / 1.42, 1100); return { w, x: r.left + r.width / 2, y: r.bottom - w * .53 } }
 const ease = t => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const mix = (a, b, t) => a + (b - a) * t
 
@@ -143,11 +145,14 @@ function frame(now) {
   /* où doit-elle être ? */
   const encoche = { cle: 'encoche', x: s.left + s.width / 2, y: s.top + s.height / 2 - 1, w: 27, roll: 0 }
   let but = encoche, role = ROLES[id]
-  const go = ease(clamp(y / (vh * .7))), back = ease(clamp((y - (max - vh * .62)) / (vh * .62)))
-  if (go < 1 || back > 0) {
-    const home = back > 0 ? b : a, t = back > 0 ? 1 - back : go
+  const go = ease(clamp(y / (vh * .7))), reste = boxes[boxes.length - 1].height - vh
+  // sur un écran bas, le contact dépasse : elle ne sort qu'une fois les boutons passés
+  const course = reste > 60 ? Math.min(vh * .62, reste) : vh * .62, back = ease(clamp((y - (max - course)) / course))
+  if (open) but = { ...encoche, cle: 'menu' } // le menu s'ouvre : elle rentre, sinon elle le cacherait
+  else if (go < 1 || back > 0) {
+    const home = chezElle(back > 0 ? b : a), t = back > 0 ? 1 - back : go
     role = back > 0 ? ROLES.contact : ROLES.accueil
-    but = { cle: 'encoche', x: mix(home.left + home.width / 2, encoche.x, t), y: mix(home.top + home.width * .47, encoche.y, t), w: mix(home.width, 27, t), roll: t * (1 - t) * (back > 0 ? 2.2 : -2.2) }
+    but = { cle: 'encoche', x: mix(home.x, encoche.x, t), y: mix(home.y, encoche.y, t), w: mix(home.w, 27, t), roll: t * (1 - t) * (back > 0 ? 2.2 : -2.2) }
   } else if (id === 'reste' && pile && !sections[i].classList.contains('en-liste')) {
     const p = pile.osa(), r = boxes[i]
     if (p && r.top + p.y < vh + p.r && r.top + p.y > 0) but = { cle: id, x: r.left + p.x, y: r.top + p.y, w: p.r * 2.04, roll: p.a, libre: true }
@@ -169,7 +174,7 @@ function frame(now) {
     }
     cle = but.cle
     bulle.classList.remove('vue')
-    if (cle !== 'encoche' && role.mot && !dits.has(id)) { dits.add(id); setTimeout(() => { if (cle === id) dire(role.mot) }, 620) }
+    if (cle !== 'encoche' && cle !== 'menu' && role?.mot && !dits.has(id)) { dits.add(id); setTimeout(() => { if (cle === id) dire(role.mot) }, 620) }
   }
   for (let n = 0; n < 2; n++) {
     const h = dt / 2
@@ -182,7 +187,7 @@ function frame(now) {
   osa.roll = but.roll + clamp(R.vx * .00045, -.5, .5) + tours
   if (ravie > 0) ravie -= dt
 
-  if (back === 1 && !dits.has('contact')) { dits.add('contact'); dire(ROLES.contact.mot, 3400) }
+  if (back === 1 && !open && !dits.has('contact')) { dits.add('contact'); dire(ROLES.contact.mot, 3400) }
 
   /* regard */
   const mini = clamp((66 - osa.w) / 32)
@@ -194,7 +199,7 @@ function frame(now) {
 
   /* dessin */
   if (osa3d) {
-    if (but.cle !== 'encoche' || go < 1 || back > 0 || vol || tick % 2) {
+    if (!open && but.cle !== 'encoche' || go < 1 || back > 0 || vol || tick % 2) {
       const out = mini < 1 && role, g = out ? role.geste(clock) : {}
       if (ravie > 0) Object.assign(g, { happy: 1, sleep: 0, wow: 0, manette: g.manette, aL: g.manette ? g.aL : 2.3, aR: g.manette ? g.aR : 2.3 })
       osa3d.render({ membres: 1, ...g, x: osa.x, y: osa.y, w: osa.w, roll: osa.roll, yaw: look.x * .5, pitch: look.y * .28, eyeX: look.x, eyeY: look.y, squash: clamp(R.q, -.3, .3), mini, walk: id === 'silex' && Math.abs(avance) > .02, tint: section?.style.getPropertyValue('--f') || '#ffb454' }, clock, dt)
@@ -206,7 +211,7 @@ function frame(now) {
   if (bulle.classList.contains('vue')) {
     const right = osa.x < vw * .56, bw = bulle.offsetWidth
     const bxp = clamp(right ? osa.x + osa.w * .46 : osa.x - osa.w * .46 - bw, 12, vw - bw - 12)
-    bulle.style.transform = `translate(${bxp}px, ${Math.max(56, osa.y - osa.w * (osa.w > 260 ? .47 : .52) - (osa.w > 260 ? 0 : 34))}px)`
+    bulle.style.transform = `translate(${bxp}px, ${Math.max(56, osa.y - osa.w * (but.cle === 'encoche' ? .47 : .52) - (but.cle === 'encoche' ? 0 : 34))}px)`
   }
 
   /* le reste de la page suit le défilement */
