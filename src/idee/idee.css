@@ -122,6 +122,11 @@ html:not(.js) :is(.osa, .ile, .osa-place, .tas, .chemin) { display: none; }
 #envoyer { min-width: 13.4rem; justify-content: center; text-align: center; }
 
 /* ===== Noms géants ===== */
+/* taille calculée d'avance (largeur de chaque nom mesurée dans la police) ; idee.js l'affine une fois la police chargée */
+.notch { --fs: min(.2494 * (100vw - 2 * var(--marge)), 46svh); }
+.drop { --fs: min(.2849 * (100vw - 2 * var(--marge)), 46svh); }
+.pod { --fs: min(.2695 * (100vw - 2 * var(--marge)), 46svh); }
+.desk { --fs: min(.2793 * (100vw - 2 * var(--marge) - clamp(28px, 4.5vw, 72px) - min(54vw, max(420px, 100svh - 176px), 62rem)), 46svh); }
 .geant { width: 100%; max-width: none; font-size: var(--fs, 17vw); line-height: .84; letter-spacing: -.055em; white-space: nowrap; text-align: center; }
 .geant span { display: inline-block; padding-right: .05em; }
 .sous { display: grid; grid-template-columns: 1.35fr 1fr auto; gap: 24px clamp(28px, 5vw, 80px); align-items: start; max-width: 80rem; margin: clamp(32px, 5vh, 56px) auto 0; }
@@ -148,7 +153,14 @@ html:not(.js) :is(.osa, .ile, .osa-place, .tas, .chemin) { display: none; }
 .demo .nd-art { background: linear-gradient(140deg, #f472b6, #5b2bc4); box-shadow: none; }
 .demo .nd-live-art { background: #f472b6; }
 .demo .nd-dock { display: none; }
-.demo .nd-caption { border: 0; box-shadow: none; background: none; padding: 0; }
+.demo .nd-caption { border: 0; box-shadow: none; background: none; padding: 0; min-height: 3rem; }
+/* place réservée tant qu'une démo n'est pas chargée, sinon son arrivée pousse toute la page */
+.demo:empty::before { content: ''; display: block; box-sizing: border-box; }
+.notch .demo:empty::before { padding-bottom: calc(62.5% + 170px); }
+.desk .demo:empty::before { padding-bottom: 101%; }
+.drop .demo:empty::before { padding-bottom: 34.7%; min-height: 287px; }
+.wall .demo:empty::before { height: 100svh; min-height: 640px; }
+.pod .demo:empty::before { width: clamp(236px, (100svh - var(--fs) * .8 - 116px) * .57, 28rem); aspect-ratio: 1 / 1.8; }
 .demo .nd-cap-dots i.on { background: var(--encre); }
 .demo .nd-tour, .demo .nd-file { border: 0; box-shadow: none; background: var(--voile); border-radius: 99px; padding: 9px 16px; font-size: .9375rem; font-weight: 600; transition: background .2s; }
 .demo .nd-ghost { background: #fff; color: #1a0b45; border: 0; }
@@ -315,7 +327,7 @@ main > .bureau { padding: 0; height: 210svh; --p: 0; --q: calc(1 - var(--p)); }
   .tete { gap: 20px; }
   .notch .scene { max-width: none; margin-top: 44px; }
   .notch .pose { left: 66%; width: 92px; }
-  .desk { grid-template: none / minmax(0, 1fr); }
+  .desk { grid-template: none / minmax(0, 1fr); --fs: min(.2793 * (100vw - 2 * var(--marge)), 46svh); }
   .desk .demo, .desk .geant { grid-area: auto; }
   .desk .geant { order: -1; margin: 0 0 26px; }
   .desk .texte { padding-bottom: 150px; }
@@ -326,7 +338,7 @@ main > .bureau { padding: 0; height: 210svh; --p: 0; --q: calc(1 - var(--p)); }
   .droite { width: 100%; }
   .droite { order: 2; }
   .gauche .pose { left: 34%; width: 124px; }
-  .wd-device { width: clamp(236px, min(72vw, 35svh), 420px); }
+  .wd-device, .pod .demo:empty::before { width: clamp(236px, min(72vw, 35svh), 420px); }
   .wall .wl-top { top: 62px; font-size: 18px; }
   .wall .wl-clock { top: 84px; font-size: 19vw; }
   .wall .wl-music { top: calc(100px + 19vw); }
@@ -372,6 +384,10 @@ main > .bureau { padding: 0; height: 210svh; --p: 0; --q: calc(1 - var(--p)); }
   .parcours li b { font-size: 26vw; }
   .parcours .methode { width: auto; margin-left: 62px; }
   .fenetre { clip-path: inset(calc(var(--q) * 11%) calc(var(--q) * 8%) calc(var(--q) * 47%) round calc(var(--q) * 28px)); }
+  .notch .demo:empty::before { padding-bottom: calc(85% + 310px); }
+  .desk .demo:empty::before { padding-bottom: 125%; }
+  .drop .demo:empty::before { padding-bottom: calc(60% + 345px); }
+  .wall .demo:empty::before { height: max(100svh, 780px); }
   /* hauteur fixe : ces textes changent tout seuls et ne doivent pas pousser la page */
   .demo .nd-cap-text { min-height: 3em; }
 }
@@ -382,7 +398,7 @@ main > .bureau { padding: 0; height: 210svh; --p: 0; --q: calc(1 - var(--p)); }
   .accueil .bouton { padding-inline: 16px; }
 }
 @media (max-width: 379px) {
-  .wall .wl-screen { height: max(100svh, 880px); }
+  .wall .wl-screen, .wall .demo:empty::before { height: max(100svh, 880px); }
   .wall .texte { bottom: 244px; }
   .wall .pose { bottom: 540px; }
 }
